@@ -30,7 +30,7 @@ const ICONS = {
 const Components = {
     header(site, current) {
         const links = site.nav.map(item => {
-            const active = current && item.href.includes(`id=${current}`) ? ' aria-current="page"' : '';
+            const active = current && (item.href.includes(`id=${current}`) || item.href === `${current}.html`) ? ' aria-current="page"' : '';
             return `<li><a href="${esc(item.href)}"${active}>${esc(item.label)}</a></li>`;
         }).join('');
         return `
@@ -51,7 +51,7 @@ const Components = {
 
     footer(site) {
         const c = site.contact;
-        const aboutLink = site.nav.find(n => n.href.includes('#about'));
+        const aboutLink = site.nav.find(n => n.href.includes('about'));
         const socials = c.socials.map(s => `
             <a class="social" href="${esc(s.url)}" target="_blank" rel="noopener" aria-label="${esc(s.name)}" data-magnet>${ICONS[s.icon] || ''}</a>`).join('');
         const divisionLinks = site.divisions.map(d =>
@@ -89,7 +89,7 @@ const Components = {
     divisionPanel(d, count) {
         return `
             <a class="division-panel" href="division.html?id=${esc(d.id)}" style="--accent:${esc(d.accent)}" data-light data-cursor="${esc(d.name)}">
-                <img class="division-img" src="${esc(d.cover)}" alt="" loading="lazy">
+                <img class="division-img" src="${esc(d.cover)}" alt="" loading="lazy" style="object-position:${esc(d.cover_position || '50% 50%')}">
                 <span class="division-shade" aria-hidden="true"></span>
                 <span class="division-body">
                     <span class="division-count">${count ? `${count} ${esc(d.stat_label)}` : esc(d.empty_label || '')}</span>

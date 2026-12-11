@@ -23,7 +23,7 @@
       },
       {
         "label": "About",
-        "href": "index.html#about"
+        "href": "about.html"
       },
       {
         "label": "Contact",
@@ -57,8 +57,7 @@
       "divisions_text": "Pick a studio. Each one has its own library, its own stores and its own way of working.",
       "about_button": "Read our story",
       "stores_title": "Where to buy",
-      "stores_text": "Our assets and tutorials are sold through these marketplaces.",
-      "team_title": "The people behind CGArc"
+      "stores_text": "Our assets and tutorials are sold through these marketplaces."
     },
     "divisions": [
       {
@@ -69,6 +68,7 @@
         "stat_label": "full courses",
         "description": "Real-time, step-by-step tutorials that follow one model from blockout to final render: modeling, unwrapping, texturing and rendering.",
         "cover": "public/image/hub/division_courses.webp",
+        "cover_position": "62% 50%",
         "categories": [
           "courses"
         ],
@@ -85,6 +85,7 @@
         "stat_label": "game-ready packs",
         "description": "Low-poly, cleanly unwrapped weapon sets with textures, ready to drop into a game engine.",
         "cover": "public/image/hub/division_gameassets.webp",
+        "cover_position": "50% 50%",
         "categories": [
           "gameassets"
         ],
@@ -101,12 +102,13 @@
         "stat_label": "ArchViz models",
         "description": "High-poly furniture, lighting, kitchens and decor for V-Ray and Corona, with real-world materials and clean naming.",
         "cover": "public/image/hub/division_archviz.webp",
+        "cover_position": "50% 50%",
         "categories": [
           "archviz"
         ],
         "layout": "collections",
         "home_title": "ArchViz collections",
-        "home_limit": 8,
+        "home_limit": 4,
         "all_label": "All collections"
       },
       {
@@ -117,6 +119,7 @@
         "stat_label": "personal projects",
         "description": "Work made for the love of it: characters, design studies and sketches that are not for sale.",
         "cover": "public/image/hub/division_personal.webp",
+        "cover_position": "40% 50%",
         "categories": [
           "personal"
         ],
@@ -242,7 +245,13 @@
           "Corona Renderer"
         ]
       }
-    ]
+    ],
+    "about_page": {
+      "intro": "A 3D studio for game art, architectural visualization and the courses that teach both.",
+      "cover": "public/image/hub/division_courses.webp",
+      "accent": "#e59a19",
+      "team_title": "The people behind CGArc"
+    }
   },
   "profile": {
     "about_title": "ABOUT CGARC STUDIO",

@@ -16,7 +16,6 @@ const FX = (() => {
         const el = document.getElementById('hero');
         if (!el || el.dataset.fx) return;
         el.dataset.fx = '1';
-        const media = el.querySelector('.hero-media');
         const target = { x: 0.68, y: 0.5 };
         const pos = { ...target };
         const home = { x: 0.68, y: 0.5 };
@@ -36,10 +35,6 @@ const FX = (() => {
             pos.y = lerp(pos.y, target.y, t);
             el.style.setProperty('--lx', `${(pos.x * 100).toFixed(2)}%`);
             el.style.setProperty('--ly', `${(pos.y * 100).toFixed(2)}%`);
-            if (live) {
-                media.style.transform =
-                    `scale(1.06) translate3d(${((0.5 - pos.x) * 18).toFixed(2)}px, ${((0.5 - pos.y) * 12).toFixed(2)}px, 0)`;
-            }
             requestAnimationFrame(tick);
         };
         tick();
@@ -111,28 +106,11 @@ const FX = (() => {
         });
     }
 
-    /* ---- Buttons: pulled a few pixels toward the cursor ---- */
-    function magnet(root) {
-        if (!live) return;
-        root.querySelectorAll('[data-magnet]').forEach(el => {
-            if (el.dataset.mag) return;
-            el.dataset.mag = '1';
-            el.addEventListener('pointermove', (e) => {
-                const r = el.getBoundingClientRect();
-                const x = e.clientX - (r.left + r.width / 2);
-                const y = e.clientY - (r.top + r.height / 2);
-                el.style.transform = `translate(${(x * 0.05).toFixed(1)}px, ${(y * 0.08).toFixed(1)}px)`;
-            });
-            el.addEventListener('pointerleave', () => { el.style.transform = ''; });
-        });
-    }
-
     cursor();
     return {
         bind(root) {
             hero();
             tilt(root);
-            magnet(root);
         }
     };
 })();

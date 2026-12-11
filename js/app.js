@@ -16,6 +16,7 @@ fetch('data/portfolio.json')
 
         let currentDivision = null;
         if (page === 'division') currentDivision = params.get('id');
+        if (page === 'about') currentDivision = 'about';
         if (page === 'category') currentDivision = helpers.divisionOfCategory(params.get('id'))?.id;
         if (page === 'product') {
             const p = projects.find(x => x.id === params.get('id'));
@@ -30,6 +31,7 @@ fetch('data/portfolio.json')
         if (page === 'division') renderDivision(data, helpers);
         if (page === 'category') renderCategory(data, helpers);
         if (page === 'product') renderProduct(data, helpers);
+        if (page === 'about') renderAbout(data);
 
         initBackToTop(site);
 
@@ -131,14 +133,7 @@ function renderHome(data, h) {
     $('aboutCopy').innerHTML = `
         <h2 class="section-title">${esc(profile.about_subtitle)}</h2>
         <p class="about-lead">${esc(paragraphs[0]?.content || '')}</p>
-        <button class="btn btn-ghost" type="button" id="aboutMore" data-magnet><span>${esc(site.home.about_button)}</span></button>`;
-    const team = site.team || [];
-    $('team').innerHTML = team.length ? `
-        <h2 class="section-title team-title">${esc(site.home.team_title)}</h2>
-        <div class="team-list">${team.map(m => Components.teamMember(m)).join('')}</div>` : '';
-    $('aboutMore').addEventListener('click', () => openModal(`
-        <h2 class="modal-title" id="modalTitle">${esc(profile.about_title)}</h2>
-        <div class="rich">${Components.richText(profile.about_sections)}</div>`, 'modal-text'));
+        <a class="btn btn-ghost" href="about.html"><span>${esc(site.home.about_button)}</span>${ICONS.arrow}</a>`;
 
     // Stores
     $('storesTitle').textContent = site.home.stores_title;
@@ -148,6 +143,21 @@ function renderHome(data, h) {
             <h3>${esc(g.title)}</h3>
             <ul>${g.links.map(l => `<li><a class="store-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-light><span>${esc(l.name)}</span>${ICONS.external}</a></li>`).join('')}</ul>
         </div>`).join('');
+}
+
+/* --------------------------------------------------------------------------
+   About page (about.html): full story and the team
+   -------------------------------------------------------------------------- */
+function renderAbout(data) {
+    const { site, profile } = data;
+    document.title = `${profile.about_title} | ${site.brand.name}`;
+    $('pageHero').innerHTML = Components.pageHero(
+        { accent: site.about_page.accent, cover: site.about_page.cover }, profile.about_subtitle, site.about_page.intro);
+    $('aboutStory').innerHTML = Components.richText(profile.about_sections);
+    const team = site.team || [];
+    $('team').innerHTML = team.length ? `
+        <h2 class="section-title team-title">${esc(site.about_page.team_title)}</h2>
+        <div class="team-list">${team.map(m => Components.teamMember(m)).join('')}</div>` : '';
 }
 
 /* --------------------------------------------------------------------------
