@@ -7,7 +7,7 @@ const page = document.body.dataset.page;
 const params = new URLSearchParams(location.search);
 const $ = (id) => document.getElementById(id);
 
-fetch('data/portfolio.json')
+fetch('data/portfolio.json', { cache: 'no-cache' })
     .then(r => r.json())
     .then(data => {
         // Entries without a category are only labels (_note) and are skipped
