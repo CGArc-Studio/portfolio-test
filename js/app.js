@@ -31,6 +31,8 @@ fetch('data/portfolio.json')
         if (page === 'category') renderCategory(data, helpers);
         if (page === 'product') renderProduct(data, helpers);
 
+        initBackToTop(site);
+
         if (location.hash) {
             const target = document.querySelector(location.hash);
             if (target) requestAnimationFrame(() => target.scrollIntoView());
@@ -87,7 +89,7 @@ function renderHome(data, h) {
         .map((w, i) => `<span class="word"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
     $('heroText').textContent = hero.text;
     $('heroActions').innerHTML = Components.button(hero.primary, 'primary') + Components.button(hero.secondary, 'ghost');
-    $('heroStats').innerHTML = site.divisions.map(d =>
+    $('heroStats').innerHTML = site.divisions.filter(d => h.count(d) > 0).map(d =>
         `<li style="--accent:${esc(d.accent)}"><a href="division.html?id=${esc(d.id)}"><strong>${h.count(d)}</strong><span>${esc(d.stat_label)}</span></a></li>`).join('');
     if (hero.credit) {
         const credit = $('heroCredit');
@@ -105,10 +107,9 @@ function renderHome(data, h) {
     // One preview row per division
     $('homeDivisions').innerHTML = site.divisions.map(d => {
         const items = h.items(d).slice(0, d.home_limit || 4);
+        if (!items.length) return '';
         const isCollections = d.layout === 'collections';
-        const cards = items.map(p => isCollections
-            ? Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent)
-            : Components.productCard(p, d.accent)).join('');
+        const cards = items.map(p => cardFor(p, d, h, site)).join('');
         return `
             <section class="section division-row" style="--accent:${esc(d.accent)}" id="${esc(d.id)}">
                 <div class="wrap">
@@ -119,10 +120,11 @@ function renderHome(data, h) {
                         </div>
                         <a class="link-more" href="division.html?id=${esc(d.id)}" data-magnet><span>${esc(d.all_label)}</span>${ICONS.arrow}</a>
                     </div>
-                    <div class="grid ${isCollections ? 'grid-collections' : ''}">${cards || `<p class="empty">${esc(site.labels.empty)}</p>`}</div>
+                    <div class="grid ${isCollections ? 'grid-collections' : ''}">${cards}</div>
                 </div>
             </section>`;
     }).join('');
+    bindGalleryCards($('homeDivisions'), data, h);
 
     // About
     const paragraphs = profile.about_sections.filter(s => s.type === 'paragraph');
@@ -130,6 +132,10 @@ function renderHome(data, h) {
         <h2 class="section-title">${esc(profile.about_subtitle)}</h2>
         <p class="about-lead">${esc(paragraphs[0]?.content || '')}</p>
         <button class="btn btn-ghost" type="button" id="aboutMore" data-magnet><span>${esc(site.home.about_button)}</span></button>`;
+    const team = site.team || [];
+    $('team').innerHTML = team.length ? `
+        <h2 class="section-title team-title">${esc(site.home.team_title)}</h2>
+        <div class="team-list">${team.map(m => Components.teamMember(m)).join('')}</div>` : '';
     $('aboutMore').addEventListener('click', () => openModal(`
         <h2 class="modal-title" id="modalTitle">${esc(profile.about_title)}</h2>
         <div class="rich">${Components.richText(profile.about_sections)}</div>`, 'modal-text'));
@@ -157,10 +163,27 @@ function renderDivision(data, h) {
     const grid = $('pageGrid');
     if (d.layout === 'collections') grid.classList.add('grid-collections');
     grid.innerHTML = items.length
-        ? items.map(p => d.layout === 'collections'
-            ? Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent)
-            : Components.productCard(p, d.accent)).join('')
-        : `<p class="empty">${esc(site.labels.empty)}</p>`;
+        ? items.map(p => cardFor(p, d, h, site)).join('')
+        : `<p class="empty">${esc(d.empty_label || site.labels.empty)}</p>`;
+    bindGalleryCards(grid, data, h);
+}
+
+function cardFor(p, d, h, site) {
+    if (d.layout === 'collections') return Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent);
+    if (d.layout === 'gallery') return Components.galleryCard(p, d.accent);
+    return Components.productCard(p, d.accent);
+}
+
+// Personal projects open in the viewer
+function bindGalleryCards(root, data, h) {
+    root.addEventListener('click', (e) => {
+        const card = e.target.closest('.gallery-card');
+        if (!card) return;
+        const p = data.projects.find(x => x.id === card.dataset.id);
+        const d = h.divisionOfCategory(p.category);
+        const list = h.items(d);
+        openQuickView(list, list.indexOf(p), data.site, d, true);
+    });
 }
 
 /* --------------------------------------------------------------------------
@@ -193,7 +216,7 @@ function renderCategory(data, h) {
     });
 }
 
-function openQuickView(models, index, site, d) {
+function openQuickView(models, index, site, d, dark = false) {
     const p = models[index];
     const det = p.details || {};
     const gallery = det.gallery && det.gallery.length ? det.gallery : [p.image];
@@ -204,20 +227,20 @@ function openQuickView(models, index, site, d) {
     }).join('');
 
     openModal(`
-        <div class="qv" style="--accent:${esc(d.accent)}">
+        <div class="qv${dark ? ' qv-dark' : ''}" style="--accent:${esc(d.accent)}">
             <div class="qv-gallery">
                 <div class="qv-stage">
                     <img id="qvMain" src="${esc(gallery[0])}" alt="${esc(p.title)}">
                     ${gallery.length > 1 ? `
-                    <button class="qv-nav prev" type="button" aria-label="Previous image">${ICONS.prev}</button>
-                    <button class="qv-nav next" type="button" aria-label="Next image">${ICONS.next}</button>` : ''}
+                    <button class="qv-nav prev" type="button" aria-label="${esc(site.labels.prev)}">${ICONS.prev}</button>
+                    <button class="qv-nav next" type="button" aria-label="${esc(site.labels.next)}">${ICONS.next}</button>` : ''}
                 </div>
                 <div class="qv-thumbs">${gallery.map((g, i) => `<button type="button" class="qv-thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt=""></button>`).join('')}</div>
             </div>
             <div class="qv-info">
                 <p class="qv-sub">${esc(det.page_subtitle || p.type)}</p>
                 <h2 class="modal-title" id="modalTitle">${esc(det.page_title || p.title)}</h2>
-                <dl class="spec-list">${specs}</dl>
+                ${specs ? `<dl class="spec-list">${specs}</dl>` : ''}
                 ${det.buy_link ? `<a class="btn btn-primary" href="${esc(det.buy_link)}" target="_blank" rel="noopener" data-magnet><span>${esc(det.button_text || site.labels.buy)}</span>${ICONS.external}</a>` : ''}
             </div>
         </div>`, 'modal-wide');
@@ -227,8 +250,9 @@ function openQuickView(models, index, site, d) {
         current = (i + gallery.length) % gallery.length;
         modal.querySelector('#qvMain').src = gallery[current];
         modal.querySelectorAll('.qv-thumb').forEach((t, n) => t.classList.toggle('active', n === current));
-        modal.querySelector('.qv-thumb.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        scrollThumbIntoView(modal.querySelector('.qv-thumbs'), modal.querySelector('.qv-thumb.active'));
     };
+    wheelToHorizontal(modal.querySelector('.qv-thumbs'));
     modal.querySelector('.prev')?.addEventListener('click', () => show(current - 1));
     modal.querySelector('.next')?.addEventListener('click', () => show(current + 1));
     modal.querySelectorAll('.qv-thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
@@ -259,14 +283,24 @@ function renderProduct(data, h) {
     const related = h.items(d).filter(x => x.id !== p.id).slice(0, 4);
 
     root.style.setProperty('--accent', d.accent);
+    const hasVideo = !!det.video_link;
+    const hasOverview = det.overview && det.overview.length;
     root.innerHTML = `
         <a class="back-link" href="division.html?id=${esc(d.id)}">${ICONS.back}<span>${esc(d.name)}</span></a>
-        <div class="product-top">
-            <div class="product-gallery">
-                <div class="product-stage tilt-soft" data-light>
-                    <img id="stageImg" src="${esc(gallery[0])}" alt="${esc(p.title)}">
+        <div class="product-layout">
+            <div class="product-main">
+                <div class="product-gallery">
+                    <div class="product-stage tilt-soft" data-light>
+                        <img id="stageImg" src="${esc(gallery[0])}" alt="${esc(p.title)}">
+                        ${gallery.length > 1 ? `
+                        <button class="qv-nav prev" type="button" aria-label="${esc(site.labels.prev)}">${ICONS.prev}</button>
+                        <button class="qv-nav next" type="button" aria-label="${esc(site.labels.next)}">${ICONS.next}</button>
+                        <span class="stage-count" id="stageCount">1 / ${gallery.length}</span>` : ''}
+                    </div>
+                    <div class="product-thumbs" id="productThumbs">${gallery.map((g, i) => `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
                 </div>
-                <div class="product-thumbs">${gallery.map((g, i) => `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
+                ${hasVideo ? `<section class="product-block"><h2 class="product-h">${esc(site.labels.video)}</h2><div class="video-frame"><iframe src="${esc(det.video_link)}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
+                ${hasOverview ? `<section class="product-block"><h2 class="product-h">${esc(site.labels.overview)}</h2><div class="rich">${Components.richText(det.overview)}</div></section>` : ''}
             </div>
             <aside class="product-info">
                 <p class="product-sub">${esc(det.page_subtitle || p.type)}</p>
@@ -276,10 +310,6 @@ function renderProduct(data, h) {
                 ${det.specifications && det.specifications.length ? `<h2 class="product-h">${esc(site.labels.specs)}</h2><ul class="facts">${list(det.specifications)}</ul>` : ''}
             </aside>
         </div>
-        <div class="product-bottom">
-            ${det.video_link ? `<div class="product-video"><h2 class="product-h">${esc(site.labels.video)}</h2><div class="video-frame"><iframe src="${esc(det.video_link)}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div>` : ''}
-            ${det.overview && det.overview.length ? `<div class="product-overview"><h2 class="product-h">${esc(site.labels.overview)}</h2><div class="rich">${Components.richText(det.overview)}</div>${buy}</div>` : ''}
-        </div>
         ${related.length ? `
         <section class="related">
             <div class="section-head"><h2 class="section-title"><span class="dot"></span>${esc(d.home_title || d.name)}</h2>
@@ -287,11 +317,69 @@ function renderProduct(data, h) {
             <div class="grid">${related.map(x => Components.productCard(x, d.accent)).join('')}</div>
         </section>` : ''}`;
 
+    // Gallery: arrows loop, thumbnails, keyboard
     const stage = $('stageImg');
-    root.querySelectorAll('.thumb').forEach(t => t.addEventListener('click', () => {
-        stage.src = gallery[+t.dataset.i];
-        root.querySelectorAll('.thumb').forEach(x => x.classList.toggle('active', x === t));
-    }));
+    const thumbs = $('productThumbs');
+    let current = 0;
+    const show = (i) => {
+        current = (i + gallery.length) % gallery.length;
+        stage.src = gallery[current];
+        thumbs.querySelectorAll('.thumb').forEach((t, n) => t.classList.toggle('active', n === current));
+        scrollThumbIntoView(thumbs, thumbs.querySelector('.thumb.active'));
+        const count = $('stageCount');
+        if (count) count.textContent = `${current + 1} / ${gallery.length}`;
+    };
+    thumbs.querySelectorAll('.thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
+    root.querySelector('.product-stage .prev')?.addEventListener('click', () => show(current - 1));
+    root.querySelector('.product-stage .next')?.addEventListener('click', () => show(current + 1));
+    document.addEventListener('keydown', (e) => {
+        if (!$('modal').hidden) return;
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+    });
+    wheelToHorizontal(thumbs);
+}
+
+/* --------------------------------------------------------------------------
+   Thumbnail strips: no scrollbar, mouse wheel moves them sideways
+   -------------------------------------------------------------------------- */
+function wheelToHorizontal(el) {
+    if (!el) return;
+    el.addEventListener('wheel', (e) => {
+        if (el.scrollWidth <= el.clientWidth || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        e.preventDefault();
+        el.scrollBy({ left: e.deltaY, behavior: 'auto' });
+    }, { passive: false });
+}
+function scrollThumbIntoView(strip, thumb) {
+    if (!strip || !thumb) return;
+    const left = thumb.offsetLeft - (strip.clientWidth - thumb.clientWidth) / 2;
+    strip.scrollTo({ left, behavior: 'smooth' });
+}
+
+/* --------------------------------------------------------------------------
+   Back to top: a circle that fills as you scroll
+   -------------------------------------------------------------------------- */
+function initBackToTop(site) {
+    const btn = document.createElement('button');
+    btn.className = 'to-top';
+    btn.type = 'button';
+    btn.setAttribute('aria-label', site.labels.back_to_top || 'Back to top');
+    btn.innerHTML = `<svg class="to-top-ring" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/></svg>${ICONS.up}`;
+    document.body.appendChild(btn);
+    const ring = btn.querySelector('circle');
+    const len = 2 * Math.PI * 22;
+    ring.style.strokeDasharray = len;
+    const update = () => {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const progress = max > 0 ? scrollY / max : 0;
+        ring.style.strokeDashoffset = len * (1 - progress);
+        btn.classList.toggle('show', scrollY > innerHeight * 0.6);
+    };
+    addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+    btn.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 }
 
 /* --------------------------------------------------------------------------

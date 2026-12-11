@@ -22,6 +22,8 @@ const ICONS = {
     telegram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.4 4.3 18.3 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.5 13 2 11.6c-1-.3-1-1 .2-1.5L20.1 3c.8-.3 1.6.2 1.3 1.3z"/></svg>',
     whatsapp: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.2.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.6-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1.1 2.7.1.2 1.8 2.8 4.4 3.9 1.7.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>',
     instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3z"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>',
+    up: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.5v13l10.5-6.5z"/></svg>'
 };
 
@@ -90,7 +92,7 @@ const Components = {
                 <img class="division-img" src="${esc(d.cover)}" alt="" loading="lazy">
                 <span class="division-shade" aria-hidden="true"></span>
                 <span class="division-body">
-                    <span class="division-count">${count} ${esc(d.stat_label)}</span>
+                    <span class="division-count">${count ? `${count} ${esc(d.stat_label)}` : esc(d.empty_label || '')}</span>
                     <span class="division-name">${esc(d.name)}</span>
                     <span class="division-tagline">${esc(d.tagline)}</span>
                     <span class="division-desc">${esc(d.description)}</span>
@@ -104,8 +106,8 @@ const Components = {
             <a class="card tilt" href="${esc(p.url || `product.html?id=${p.id}`)}" style="--accent:${esc(accent)}" data-cursor="View">
                 <span class="card-media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></span>
                 <span class="card-body">
-                    <span class="card-type">${esc(d.page_subtitle || p.type)}</span>
                     <span class="card-title">${esc(p.title)}</span>
+                    <span class="card-type">${esc(d.page_subtitle || p.type)}</span>
                 </span>
             </a>`;
     },
@@ -127,6 +129,35 @@ const Components = {
                 <span class="model-media"><img src="${esc(p.image)}" alt="" loading="lazy"></span>
                 <span class="model-title">${esc(p.title)}</span>
             </button>`;
+    },
+
+    // Personal projects: opens a viewer instead of a product page
+    galleryCard(p, accent) {
+        const d = p.details || {};
+        return `
+            <button class="card gallery-card tilt" type="button" data-id="${esc(p.id)}" style="--accent:${esc(accent)}" data-cursor="View">
+                <span class="card-media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></span>
+                <span class="card-body">
+                    <span class="card-title">${esc(p.title)}</span>
+                    <span class="card-type">${esc(d.page_subtitle || p.type || '')}</span>
+                </span>
+            </button>`;
+    },
+
+    teamMember(m) {
+        const facts = (m.facts || []).map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('');
+        const software = (m.software || []).map(x => `<li>${esc(x)}</li>`).join('');
+        return `
+            <article class="member">
+                <div class="member-photo tilt-soft" data-light><img src="${esc(m.photo)}" alt="${esc(m.name)}" loading="lazy"></div>
+                <div class="member-copy">
+                    <h3 class="member-name">${esc(m.name)}</h3>
+                    <p class="member-role">${esc(m.role)}</p>
+                    <div class="member-bio">${(m.bio || []).map(b => `<p>${b}</p>`).join('')}</div>
+                    ${facts ? `<dl class="member-facts">${facts}</dl>` : ''}
+                    ${software ? `<h4 class="member-h">${esc(m.software_title || 'Software')}</h4><ul class="chips">${software}</ul>` : ''}
+                </div>
+            </article>`;
     },
 
     pageHero(d, title, text, backHref, backLabel) {

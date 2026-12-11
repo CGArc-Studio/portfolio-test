@@ -50,7 +50,9 @@ const FX = (() => {
         const c = document.querySelector('.cursor');
         if (!c || !live) return;
         document.documentElement.classList.add('has-cursor');
-        const ring = c.querySelector('.cursor-ring');
+        const label = document.createElement('span');
+        label.className = 'cursor-label';
+        c.appendChild(label);
         const target = { x: -100, y: -100 };
         const pos = { x: -100, y: -100 };
         addEventListener('pointermove', (e) => {
@@ -59,15 +61,13 @@ const FX = (() => {
             c.classList.add('visible');
         }, { passive: true });
         document.addEventListener('pointerleave', () => c.classList.remove('visible'));
-        addEventListener('pointerdown', () => c.classList.add('down'));
-        addEventListener('pointerup', () => c.classList.remove('down'));
 
         document.addEventListener('pointerover', (e) => {
             const hit = e.target.closest('[data-cursor], a, button');
             c.classList.toggle('hover', !!hit);
-            const label = hit && hit.dataset.cursor && hit.matches('.card, .collection, .model, .division-panel') ? hit.dataset.cursor : '';
-            ring.textContent = label;
-            c.classList.toggle('label', !!label);
+            const text = hit && hit.dataset.cursor && hit.matches('.card, .collection, .model, .division-panel') ? hit.dataset.cursor : '';
+            if (text) label.textContent = text;
+            c.classList.toggle('label', !!text);
             const accent = hit ? getComputedStyle(hit).getPropertyValue('--accent').trim() : '';
             c.style.setProperty('--c', accent || '#ffffff');
         });
@@ -121,7 +121,7 @@ const FX = (() => {
                 const r = el.getBoundingClientRect();
                 const x = e.clientX - (r.left + r.width / 2);
                 const y = e.clientY - (r.top + r.height / 2);
-                el.style.transform = `translate(${(x * 0.18).toFixed(1)}px, ${(y * 0.28).toFixed(1)}px)`;
+                el.style.transform = `translate(${(x * 0.05).toFixed(1)}px, ${(y * 0.08).toFixed(1)}px)`;
             });
             el.addEventListener('pointerleave', () => { el.style.transform = ''; });
         });

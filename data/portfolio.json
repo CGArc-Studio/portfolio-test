@@ -18,6 +18,10 @@
         "href": "division.html?id=archviz"
       },
       {
+        "label": "Personal",
+        "href": "division.html?id=personal"
+      },
+      {
         "label": "About",
         "href": "index.html#about"
       },
@@ -53,7 +57,8 @@
       "divisions_text": "Pick a studio. Each one has its own library, its own stores and its own way of working.",
       "about_button": "Read our story",
       "stores_title": "Where to buy",
-      "stores_text": "Our assets and tutorials are sold through these marketplaces."
+      "stores_text": "Our assets and tutorials are sold through these marketplaces.",
+      "team_title": "The people behind CGArc"
     },
     "divisions": [
       {
@@ -63,7 +68,7 @@
         "tagline": "Full tutorials, start to finish",
         "stat_label": "full courses",
         "description": "Real-time, step-by-step tutorials that follow one model from blockout to final render: modeling, unwrapping, texturing and rendering.",
-        "cover": "public/image/hub/courses_hub.webp",
+        "cover": "public/image/hub/division_courses.webp",
         "categories": [
           "courses"
         ],
@@ -79,7 +84,7 @@
         "tagline": "Game-ready weapon packs",
         "stat_label": "game-ready packs",
         "description": "Low-poly, cleanly unwrapped weapon sets with textures, ready to drop into a game engine.",
-        "cover": "public/image/hub/game_hub.webp",
+        "cover": "public/image/hub/division_gameassets.webp",
         "categories": [
           "gameassets"
         ],
@@ -95,7 +100,7 @@
         "tagline": "Photoreal models for interiors",
         "stat_label": "ArchViz models",
         "description": "High-poly furniture, lighting, kitchens and decor for V-Ray and Corona, with real-world materials and clean naming.",
-        "cover": "public/image/hub/arch_hub.webp",
+        "cover": "public/image/hub/division_archviz.webp",
         "categories": [
           "archviz"
         ],
@@ -103,6 +108,23 @@
         "home_title": "ArchViz collections",
         "home_limit": 8,
         "all_label": "All collections"
+      },
+      {
+        "id": "personal",
+        "name": "Personal Projects",
+        "accent": "#9d8cff",
+        "tagline": "Characters, studies and sketches",
+        "stat_label": "personal projects",
+        "description": "Work made for the love of it: characters, design studies and sketches that are not for sale.",
+        "cover": "public/image/hub/division_personal.webp",
+        "categories": [
+          "personal"
+        ],
+        "layout": "gallery",
+        "home_title": "Personal projects",
+        "home_limit": 4,
+        "all_label": "All personal projects",
+        "empty_label": "Coming soon"
       }
     ],
     "stores": [
@@ -166,6 +188,11 @@
           "name": "Instagram",
           "icon": "instagram",
           "url": "https://www.instagram.com/c.g.arc"
+        },
+        {
+          "name": "YouTube",
+          "icon": "youtube",
+          "url": "https://www.youtube.com/@CGArc-Studio"
         }
       ]
     },
@@ -179,11 +206,43 @@
       "features": "What you get",
       "specs": "Technical details",
       "overview": "Overview",
-      "video": "Preview"
+      "video": "Preview",
+      "back_to_top": "Back to top",
+      "prev": "Previous image",
+      "next": "Next image"
     },
     "footer": {
       "copyright": "© 2026 CGArc Studio. All rights reserved."
-    }
+    },
+    "team": [
+      {
+        "name": "Saeid Abbasi",
+        "role": "Founder and CEO",
+        "photo": "public/image/team/seid_abbasi.webp",
+        "bio": [
+          "Saeid founded CGArc Studio to bring two worlds he loves under one roof: the precision of architecture and the imagination of game art.",
+          "His work grows out of industrial design, architecture and prop art, so every model starts with how a real object is built, used and worn. He has been teaching 3D since 2014, and the studio's courses follow the same rule as its assets: show the full production process, step by step, with nothing skipped."
+        ],
+        "facts": [
+          {
+            "label": "Teaching since",
+            "value": "2014"
+          },
+          {
+            "label": "Focus",
+            "value": "Industrial design, architecture, prop art"
+          }
+        ],
+        "software_title": "Software",
+        "software": [
+          "Blender",
+          "3ds Max",
+          "Substance 3D Painter",
+          "V-Ray",
+          "Corona Renderer"
+        ]
+      }
+    ]
   },
   "profile": {
     "about_title": "ABOUT CGARC STUDIO",
