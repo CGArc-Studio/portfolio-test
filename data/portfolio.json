@@ -1,9 +1,12 @@
 {
+  "_note": "CGArc Studio content. Lines starting with _note are only labels; the site ignores them.",
   "site": {
+    "_note_brand": "--- brand ---",
     "brand": {
       "name": "CGArc Studio",
       "logo": "public/logo.png"
     },
+    "_note_nav": "--- nav ---",
     "nav": [
       {
         "label": "Courses",
@@ -30,10 +33,12 @@
         "href": "#contact"
       }
     ],
+    "_note_nav_button": "--- nav_button ---",
     "nav_button": {
       "label": "Stores",
       "href": "index.html#stores"
     },
+    "_note_hero": "--- hero ---",
     "hero": {
       "title": "3D assets and courses, made the way production works",
       "text": "Full-length Blender tutorials, game-ready weapon packs and photoreal ArchViz models from CGArc Studio.",
@@ -52,6 +57,7 @@
         "href": "product.html?id=8"
       }
     },
+    "_note_home": "--- home ---",
     "home": {
       "divisions_title": "What we make",
       "divisions_text": "Pick a studio. Each one has its own library, its own stores and its own way of working.",
@@ -59,6 +65,7 @@
       "stores_title": "Where to buy",
       "stores_text": "Our assets and tutorials are sold through these marketplaces."
     },
+    "_note_divisions": "--- divisions ---",
     "divisions": [
       {
         "id": "courses",
@@ -130,6 +137,7 @@
         "empty_label": "Coming soon"
       }
     ],
+    "_note_stores": "--- stores ---",
     "stores": [
       {
         "title": "Courses and game assets",
@@ -172,6 +180,7 @@
         ]
       }
     ],
+    "_note_contact": "--- contact ---",
     "contact": {
       "title": "Contact us",
       "text": "Questions about a course, a custom model or a license? Write to us.",
@@ -199,6 +208,7 @@
         }
       ]
     },
+    "_note_labels": "--- labels ---",
     "labels": {
       "buy": "Buy now",
       "view": "View details",
@@ -214,9 +224,11 @@
       "prev": "Previous image",
       "next": "Next image"
     },
+    "_note_footer": "--- footer ---",
     "footer": {
       "copyright": "© 2026 CGArc Studio. All rights reserved."
     },
+    "_note_team": "--- team ---",
     "team": [
       {
         "name": "Saeid Abbasi",
@@ -246,6 +258,7 @@
         ]
       }
     ],
+    "_note_about_page": "--- about_page ---",
     "about_page": {
       "intro": "A 3D studio for game art, architectural visualization and the courses that teach both.",
       "cover": "public/image/hub/division_courses.webp",
@@ -296,6 +309,9 @@
     ]
   },
   "projects": [
+    {
+      "_note": "--- Courses ---"
+    },
     {
       "id": "8",
       "title": "AeroPod Vehicle Concept",
@@ -622,6 +638,9 @@
       }
     },
     {
+      "_note": "--- Game Assets ---"
+    },
+    {
       "id": "3",
       "title": "AXES VOL.02",
       "category": "gameassets",
@@ -813,6 +832,37 @@
       }
     },
     {
+      "_note": "--- Personal Projects ---"
+    },
+    {
+      "id": "personal_01",
+      "title": "Stylized Fighter Plane",
+      "category": "personal",
+      "type": "Personal project",
+      "image": "public/image/personal/stylized_plane/cover.webp",
+      "url": "product.html?id=personal_01",
+      "details": {
+        "page_title": "Stylized Fighter Plane",
+        "page_subtitle": "Personal project",
+        "gallery": [
+          "public/image/personal/stylized_plane/01.webp"
+        ],
+        "overview": [
+          {
+            "type": "paragraph",
+            "content": "A stylized take on a 1940s fighter: chunky proportions, a short riveted fuselage, oversized wheels and a bright red cockpit."
+          },
+          {
+            "type": "paragraph",
+            "content": "Sample text. Replace it with the story of this piece, the software you used, or leave the overview empty to show only the images."
+          }
+        ]
+      }
+    },
+    {
+      "_note": "--- ArchViz collections (the tiles on the ArchViz page) ---"
+    },
+    {
       "id": "cat_childroom",
       "title": "Childroom",
       "category": "archviz",
@@ -867,6 +917,9 @@
       "type": "Household appliance",
       "image": "public/image/arch/cover/technology_cover.webp",
       "url": "category.html?id=technology"
+    },
+    {
+      "_note": "--- ArchViz Childroom ---"
     },
     {
       "id": "ch_1",
@@ -1079,6 +1132,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 35 MB\nPolygons: 213K\nStyle: Modern\nMaterials: Wood\nPolys: 213036\nVerts: 212415\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Decoration ---"
     },
     {
       "id": "ds_54",
@@ -1873,6 +1929,9 @@
       }
     },
     {
+      "_note": "--- ArchViz Furniture ---"
+    },
+    {
       "id": "f_1",
       "title": "Arflex modular fabric sofa",
       "category": "furniture",
@@ -2016,6 +2075,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 52 MB\nPolygons: 891K\nStyle: Modern\nMaterials: Fabric\nPolys: 234754\nVerts: 234970\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Kitchen ---"
     },
     {
       "id": "k_18",
@@ -2402,6 +2464,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 63 MB\nPolygons: 220K\nStyle: Modern\nMaterials: Metal, Wood\nPolys: 220664\nVerts: 231629\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Kitchen appliance ---"
     },
     {
       "id": "kah_18",
@@ -3240,6 +3305,9 @@
       }
     },
     {
+      "_note": "--- ArchViz Lighting ---"
+    },
+    {
       "id": "l1",
       "title": "Philips Table Lamp - VDTMate Functional DSK501",
       "category": "lighting",
@@ -3497,6 +3565,9 @@
         ],
         "description": "Platform: 3dsMax 2017 + obj\nRender: V-Ray/Corona\nSize: 10 MB\nPolygons: 149K\nStyle: Modern\nMaterials: Metal, Glass\nPolys: 149888\nVerts: 76032\nhigh quality texture : yes\nmaterial: yes\nUnwrapping: yes\nCorrect naming: yes\nCorrect mesh: quad\nI hope you enjoy"
       }
+    },
+    {
+      "_note": "--- ArchViz Technology ---"
     },
     {
       "id": "tech3",

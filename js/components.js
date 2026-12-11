@@ -131,19 +131,6 @@ const Components = {
             </button>`;
     },
 
-    // Personal projects: opens a viewer instead of a product page
-    galleryCard(p, accent) {
-        const d = p.details || {};
-        return `
-            <button class="card gallery-card tilt" type="button" data-id="${esc(p.id)}" style="--accent:${esc(accent)}" data-cursor="View">
-                <span class="card-media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy"></span>
-                <span class="card-body">
-                    <span class="card-title">${esc(p.title)}</span>
-                    <span class="card-type">${esc(d.page_subtitle || p.type || '')}</span>
-                </span>
-            </button>`;
-    },
-
     teamMember(m) {
         const facts = (m.facts || []).map(f => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join('');
         const software = (m.software || []).map(x => `<li>${esc(x)}</li>`).join('');

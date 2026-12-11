@@ -22,24 +22,33 @@ Replace a file with a new one of the same name to update it:
 
 `site.team` is a list. Copy the whole block for a new person and change `name`, `role`, `photo`, `bio`, `facts` and `software`.
 
+## Labels inside the JSON file
+
+JSON has no comments. Lines like `"_note": "--- ArchViz Lighting ---"` mark where each group starts; the site ignores them. Keep new items inside the right group, newest at the top: the home page shows the first four of each division.
+
 ## Personal projects
 
-Add an entry to `projects` with `"category": "personal"`. They open in a viewer, not a product page:
+Add an entry under `--- Personal Projects ---` with `"category": "personal"`. Its page shows the title, the image gallery and the text below, with no buy panel. `personal_01` (Stylized Fighter Plane) is a sample to copy or edit:
 
 ```json
 {
-  "id": "personal_01",
+  "id": "personal_02",
   "title": "Character study",
   "category": "personal",
-  "type": "Character",
+  "type": "Personal project",
   "image": "public/image/personal/character_study/cover.webp",
+  "url": "product.html?id=personal_02",
   "details": {
+    "page_title": "Character study",
     "page_subtitle": "Blender, sculpt and render",
     "gallery": [
       "public/image/personal/character_study/01.webp",
       "public/image/personal/character_study/02.webp"
     ],
-    "description": "Software: Blender\nYear: 2026"
+    "video_link": "",
+    "overview": [
+      { "type": "paragraph", "content": "Text under the images. Leave the list empty for images only." }
+    ]
   }
 }
 ```

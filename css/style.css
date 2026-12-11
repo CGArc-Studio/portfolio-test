@@ -476,8 +476,28 @@ button.card { width: 100%; text-align: left; }
 .rich strong { color: var(--text); }
 .rich h3 { font-size: var(--t-md); color: var(--text); margin-top: 12px; }
 .rich blockquote { font-family: var(--font-display); font-size: var(--t-lg); color: var(--text); padding-left: 18px; border-left: 3px solid var(--accent); }
-.rich .note { padding: 14px 18px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--text); }
+.rich .note { text-align: justify;  padding: 14px 18px; border-radius: var(--radius); background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); color: var(--text); }
 .related { margin-top: 96px; padding-top: 64px; border-top: 1px solid var(--line); }
+
+/* Personal projects: one wide column, images first */
+.is-showcase .product-layout { grid-template-columns: minmax(0, 1fr); }
+.is-showcase .product-main { max-width: 1180px; width: 100%; margin-inline: auto; }
+.showcase-head { max-width: 1180px; margin: 0 auto 28px; display: grid; gap: 6px; }
+.showcase-head .product-title { margin: 0; }
+.is-showcase .product-stage { aspect-ratio: auto; height: min(78vh, 900px); background: #0b0d11; }
+.is-showcase .product-stage img { position: relative; object-fit: contain; }
+.is-showcase .product-stage::before {
+    /* the same image, blurred, fills the space around it */
+    content: ''; position: absolute; inset: -40px; background: var(--stage-bg) center / cover no-repeat;
+    filter: blur(48px) brightness(0.6); transform: scale(1.15);
+}
+.product-thumbs.is-single { display: none; }
+.is-showcase .product-block { margin-top: 36px; }
+
+/* Long paragraphs: justified, with hyphenation so lines don't open gaps */
+.rich p, .member-bio p, .about-lead, .section-text, .page-text, .hero-text, .footer-contact p, .division-desc {
+    text-align: justify; -webkit-hyphens: auto; hyphens: auto;
+}
 
 /* 12. Modal ---------------------------------------------------------------- */
 .modal { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 20px; }
@@ -622,6 +642,8 @@ body:not([style*="--accent"]) .to-top-ring circle { stroke: var(--game); }
     .member-photo { max-width: 320px; }
     .about-mark { max-width: 260px; }
     .product-layout { grid-template-columns: minmax(0, 1fr); }
+    .is-showcase .product-stage { height: auto; aspect-ratio: 1; }
+    .is-showcase .showcase-head { order: -3; }
     .product-info { order: -1; }
     .product-main { display: contents; }
     .product-gallery { order: -2; }

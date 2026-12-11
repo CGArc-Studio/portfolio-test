@@ -10,6 +10,8 @@ const $ = (id) => document.getElementById(id);
 fetch('data/portfolio.json')
     .then(r => r.json())
     .then(data => {
+        // Entries without a category are only labels (_note) and are skipped
+        data.projects = data.projects.filter(p => p && p.category);
         const site = data.site;
         const projects = data.projects;
         const helpers = makeHelpers(site, projects);
@@ -126,7 +128,6 @@ function renderHome(data, h) {
                 </div>
             </section>`;
     }).join('');
-    bindGalleryCards($('homeDivisions'), data, h);
 
     // About
     const paragraphs = profile.about_sections.filter(s => s.type === 'paragraph');
@@ -175,25 +176,11 @@ function renderDivision(data, h) {
     grid.innerHTML = items.length
         ? items.map(p => cardFor(p, d, h, site)).join('')
         : `<p class="empty">${esc(d.empty_label || site.labels.empty)}</p>`;
-    bindGalleryCards(grid, data, h);
 }
 
 function cardFor(p, d, h, site) {
     if (d.layout === 'collections') return Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent);
-    if (d.layout === 'gallery') return Components.galleryCard(p, d.accent);
     return Components.productCard(p, d.accent);
-}
-
-// Personal projects open in the viewer
-function bindGalleryCards(root, data, h) {
-    root.addEventListener('click', (e) => {
-        const card = e.target.closest('.gallery-card');
-        if (!card) return;
-        const p = data.projects.find(x => x.id === card.dataset.id);
-        const d = h.divisionOfCategory(p.category);
-        const list = h.items(d);
-        openQuickView(list, list.indexOf(p), data.site, d, true);
-    });
 }
 
 /* --------------------------------------------------------------------------
@@ -295,30 +282,37 @@ function renderProduct(data, h) {
     root.style.setProperty('--accent', d.accent);
     const hasVideo = !!det.video_link;
     const hasOverview = det.overview && det.overview.length;
+    // Personal projects are a showcase: no side panel, no buy button
+    const showcase = d.layout === 'gallery';
+    root.classList.toggle('is-showcase', showcase);
     root.innerHTML = `
         <a class="back-link" href="division.html?id=${esc(d.id)}">${ICONS.back}<span>${esc(d.name)}</span></a>
+        ${showcase ? `<header class="showcase-head">
+            <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
+            ${det.page_subtitle || p.type ? `<p class="product-sub">${esc(det.page_subtitle || p.type)}</p>` : ''}
+        </header>` : ''}
         <div class="product-layout">
             <div class="product-main">
                 <div class="product-gallery">
-                    <div class="product-stage tilt-soft" data-light>
+                    <div class="product-stage tilt-soft" data-light id="stage" style="--stage-bg:url('${esc(new URL(gallery[0], location.href).href)}')">
                         <img id="stageImg" src="${esc(gallery[0])}" alt="${esc(p.title)}">
                         ${gallery.length > 1 ? `
                         <button class="qv-nav prev" type="button" aria-label="${esc(site.labels.prev)}">${ICONS.prev}</button>
                         <button class="qv-nav next" type="button" aria-label="${esc(site.labels.next)}">${ICONS.next}</button>
                         <span class="stage-count" id="stageCount">1 / ${gallery.length}</span>` : ''}
                     </div>
-                    <div class="product-thumbs" id="productThumbs">${gallery.map((g, i) => `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
+                    <div class="product-thumbs${gallery.length < 2 ? ' is-single' : ''}" id="productThumbs">${gallery.map((g, i) => `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
                 </div>
                 ${hasVideo ? `<section class="product-block"><h2 class="product-h">${esc(site.labels.video)}</h2><div class="video-frame"><iframe src="${esc(det.video_link)}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></section>` : ''}
-                ${hasOverview ? `<section class="product-block"><h2 class="product-h">${esc(site.labels.overview)}</h2><div class="rich">${Components.richText(det.overview)}</div></section>` : ''}
+                ${hasOverview ? `<section class="product-block">${showcase ? '' : `<h2 class="product-h">${esc(site.labels.overview)}</h2>`}<div class="rich">${Components.richText(det.overview)}</div></section>` : ''}
             </div>
-            <aside class="product-info">
+            ${showcase ? '' : `<aside class="product-info">
                 <p class="product-sub">${esc(det.page_subtitle || p.type)}</p>
                 <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
                 ${buy}
                 ${det.features && det.features.length ? `<h2 class="product-h">${esc(site.labels.features)}</h2><ul class="facts">${list(det.features)}</ul>` : ''}
                 ${det.specifications && det.specifications.length ? `<h2 class="product-h">${esc(site.labels.specs)}</h2><ul class="facts">${list(det.specifications)}</ul>` : ''}
-            </aside>
+            </aside>`}
         </div>
         ${related.length ? `
         <section class="related">
@@ -334,6 +328,7 @@ function renderProduct(data, h) {
     const show = (i) => {
         current = (i + gallery.length) % gallery.length;
         stage.src = gallery[current];
+        $('stage').style.setProperty('--stage-bg', `url('${new URL(gallery[current], location.href).href}')`);
         thumbs.querySelectorAll('.thumb').forEach((t, n) => t.classList.toggle('active', n === current));
         scrollThumbIntoView(thumbs, thumbs.querySelector('.thumb.active'));
         const count = $('stageCount');
