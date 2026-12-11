@@ -63,4 +63,4 @@ Add an entry under `--- Personal Projects ---` with `"category": "personal"`. It
 
 ## Browser cache
 
-Every page loads `css/style.css?v=2` and `js/...?v=2`. When the CSS or JavaScript changes, raise the number in all five HTML files (`?v=3`, ...) so visitors' browsers fetch the new files. `data/portfolio.json` is always checked for changes, so content edits show up without this.
+Every page loads `css/style.css?v=3` and `js/...?v=3`. When the CSS or JavaScript changes, raise the number in all five HTML files (`?v=3`, ...) so visitors' browsers fetch the new files. `data/portfolio.json` is always checked for changes, so content edits show up without this.
