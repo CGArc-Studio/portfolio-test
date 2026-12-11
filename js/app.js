@@ -1,0 +1,355 @@
+/* ==========================================================================
+   CGArc Studio — data loading and page rendering
+   Edit data/portfolio.json to change any text, image, division or link.
+   ========================================================================== */
+
+const page = document.body.dataset.page;
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+
+fetch('data/portfolio.json')
+    .then(r => r.json())
+    .then(data => {
+        const site = data.site;
+        const projects = data.projects;
+        const helpers = makeHelpers(site, projects);
+
+        let currentDivision = null;
+        if (page === 'division') currentDivision = params.get('id');
+        if (page === 'category') currentDivision = helpers.divisionOfCategory(params.get('id'))?.id;
+        if (page === 'product') {
+            const p = projects.find(x => x.id === params.get('id'));
+            currentDivision = p ? helpers.divisionOfCategory(p.category)?.id : null;
+        }
+
+        $('siteHeader').innerHTML = Components.header(site, currentDivision);
+        $('contact').innerHTML = Components.footer(site);
+        initMenu();
+
+        if (page === 'home') renderHome(data, helpers);
+        if (page === 'division') renderDivision(data, helpers);
+        if (page === 'category') renderCategory(data, helpers);
+        if (page === 'product') renderProduct(data, helpers);
+
+        if (location.hash) {
+            const target = document.querySelector(location.hash);
+            if (target) requestAnimationFrame(() => target.scrollIntoView());
+        }
+        FX.bind(document);
+    })
+    .catch(err => {
+        console.error('Could not load data/portfolio.json', err);
+        $('main').innerHTML = '<p class="load-error wrap">The page could not load its content. Refresh to try again.</p>';
+    });
+
+/* --------------------------------------------------------------------------
+   Helpers that understand the data model
+   -------------------------------------------------------------------------- */
+function makeHelpers(site, projects) {
+    const byCategory = (cats) => projects.filter(p => cats.includes(p.category));
+    return {
+        division: (id) => site.divisions.find(d => d.id === id),
+        divisionOfCategory(cat) {
+            const direct = site.divisions.find(d => d.categories.includes(cat));
+            if (direct) return direct;
+            // ArchViz models live in sub-categories (lighting, kitchen, ...) linked from collection tiles
+            return site.divisions.find(d => d.layout === 'collections' &&
+                byCategory(d.categories).some(c => c.id === `cat_${cat}`));
+        },
+        items: (d) => byCategory(d.categories),
+        modelsIn: (collection) => projects.filter(p => p.category === collection.id.replace(/^cat_/, '')),
+        count(d) {
+            const items = byCategory(d.categories);
+            if (d.layout !== 'collections') return items.length;
+            return items.reduce((sum, c) => sum + projects.filter(p => p.category === c.id.replace(/^cat_/, '')).length, 0);
+        }
+    };
+}
+
+/* --------------------------------------------------------------------------
+   Home
+   -------------------------------------------------------------------------- */
+function renderHome(data, h) {
+    const { site, profile } = data;
+    const hero = site.hero;
+    document.title = `${site.brand.name} | ${site.divisions.map(d => d.name).join(', ')}`;
+
+    // Hero video: falls back to the poster image if the file is missing
+    const video = $('heroVideo');
+    $('heroPoster').src = hero.poster;
+    if (hero.video) {
+        video.innerHTML = `<source src="${esc(hero.video)}" type="video/mp4">`;
+        video.load();
+    }
+
+    // Title is split into words for the one load-in sequence
+    $('heroTitle').innerHTML = hero.title.split(' ')
+        .map((w, i) => `<span class="word"><span style="--i:${i}">${esc(w)}</span></span>`).join(' ');
+    $('heroText').textContent = hero.text;
+    $('heroActions').innerHTML = Components.button(hero.primary, 'primary') + Components.button(hero.secondary, 'ghost');
+    $('heroStats').innerHTML = site.divisions.map(d =>
+        `<li style="--accent:${esc(d.accent)}"><a href="division.html?id=${esc(d.id)}"><strong>${h.count(d)}</strong><span>${esc(d.stat_label)}</span></a></li>`).join('');
+    if (hero.credit) {
+        const credit = $('heroCredit');
+        credit.href = hero.credit.href;
+        credit.innerHTML = `${ICONS.play}<span>${esc(hero.credit.label)}</span>`;
+    }
+    requestAnimationFrame(() => document.body.classList.add('is-loaded'));
+
+    // Division panels
+    $('divisionsTitle').textContent = site.home.divisions_title;
+    $('divisionsText').textContent = site.home.divisions_text;
+    $('divisionPanels').innerHTML = site.divisions.map(d => Components.divisionPanel(d, h.count(d))).join('');
+    $('divisionPanels').style.setProperty('--n', site.divisions.length);
+
+    // One preview row per division
+    $('homeDivisions').innerHTML = site.divisions.map(d => {
+        const items = h.items(d).slice(0, d.home_limit || 4);
+        const isCollections = d.layout === 'collections';
+        const cards = items.map(p => isCollections
+            ? Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent)
+            : Components.productCard(p, d.accent)).join('');
+        return `
+            <section class="section division-row" style="--accent:${esc(d.accent)}" id="${esc(d.id)}">
+                <div class="wrap">
+                    <div class="section-head">
+                        <div>
+                            <h2 class="section-title"><span class="dot"></span>${esc(d.home_title || d.name)}</h2>
+                            <p class="section-text">${esc(d.description)}</p>
+                        </div>
+                        <a class="link-more" href="division.html?id=${esc(d.id)}" data-magnet><span>${esc(d.all_label)}</span>${ICONS.arrow}</a>
+                    </div>
+                    <div class="grid ${isCollections ? 'grid-collections' : ''}">${cards || `<p class="empty">${esc(site.labels.empty)}</p>`}</div>
+                </div>
+            </section>`;
+    }).join('');
+
+    // About
+    const paragraphs = profile.about_sections.filter(s => s.type === 'paragraph');
+    $('aboutCopy').innerHTML = `
+        <h2 class="section-title">${esc(profile.about_subtitle)}</h2>
+        <p class="about-lead">${esc(paragraphs[0]?.content || '')}</p>
+        <button class="btn btn-ghost" type="button" id="aboutMore" data-magnet><span>${esc(site.home.about_button)}</span></button>`;
+    $('aboutMore').addEventListener('click', () => openModal(`
+        <h2 class="modal-title" id="modalTitle">${esc(profile.about_title)}</h2>
+        <div class="rich">${Components.richText(profile.about_sections)}</div>`, 'modal-text'));
+
+    // Stores
+    $('storesTitle').textContent = site.home.stores_title;
+    $('storesText').textContent = site.home.stores_text;
+    $('storeGroups').innerHTML = site.stores.map(g => `
+        <div class="store-group" style="--accent:${esc(g.accent)}">
+            <h3>${esc(g.title)}</h3>
+            <ul>${g.links.map(l => `<li><a class="store-link" href="${esc(l.url)}" target="_blank" rel="noopener" data-light><span>${esc(l.name)}</span>${ICONS.external}</a></li>`).join('')}</ul>
+        </div>`).join('');
+}
+
+/* --------------------------------------------------------------------------
+   Division page (division.html?id=courses)
+   -------------------------------------------------------------------------- */
+function renderDivision(data, h) {
+    const { site } = data;
+    const d = h.division(params.get('id')) || site.divisions[0];
+    document.title = `${d.name} | ${site.brand.name}`;
+    document.body.style.setProperty('--accent', d.accent);
+    $('pageHero').innerHTML = Components.pageHero(d, d.name, d.description);
+    const items = h.items(d);
+    const grid = $('pageGrid');
+    if (d.layout === 'collections') grid.classList.add('grid-collections');
+    grid.innerHTML = items.length
+        ? items.map(p => d.layout === 'collections'
+            ? Components.collectionTile(p, h.modelsIn(p).length, site.labels.models, d.accent)
+            : Components.productCard(p, d.accent)).join('')
+        : `<p class="empty">${esc(site.labels.empty)}</p>`;
+}
+
+/* --------------------------------------------------------------------------
+   ArchViz collection page (category.html?id=lighting)
+   -------------------------------------------------------------------------- */
+function renderCategory(data, h) {
+    const { site, projects } = data;
+    const catId = params.get('id');
+    const d = h.divisionOfCategory(catId) || site.divisions.find(x => x.layout === 'collections');
+    const collection = projects.find(p => p.id === `cat_${catId}`);
+    const title = collection ? collection.title : catId;
+    document.title = `${title} | ${d.name} | ${site.brand.name}`;
+    document.body.style.setProperty('--accent', d.accent);
+
+    const models = projects.filter(p => p.category === catId);
+    $('pageHero').innerHTML = Components.pageHero(
+        { ...d, cover: collection ? collection.image : d.cover }, title,
+        `${models.length} ${site.labels.models}`, `division.html?id=${d.id}`, d.name);
+    $('pageHero').classList.add('page-hero-studio');
+
+    const grid = $('pageGrid');
+    grid.innerHTML = models.length
+        ? models.map(p => Components.modelCard(p, d.accent)).join('')
+        : `<p class="empty">${esc(site.labels.empty)}</p>`;
+    grid.addEventListener('click', (e) => {
+        const card = e.target.closest('.model');
+        if (!card) return;
+        const index = models.findIndex(p => p.id === card.dataset.id);
+        openQuickView(models, index, site, d);
+    });
+}
+
+function openQuickView(models, index, site, d) {
+    const p = models[index];
+    const det = p.details || {};
+    const gallery = det.gallery && det.gallery.length ? det.gallery : [p.image];
+    let current = 0;
+    const specs = (det.description || '').split('\n').filter(Boolean).map(line => {
+        const [k, ...rest] = line.split(':');
+        return rest.length ? `<div><dt>${esc(k.trim())}</dt><dd>${esc(rest.join(':').trim())}</dd></div>` : `<div class="full"><dd>${esc(line)}</dd></div>`;
+    }).join('');
+
+    openModal(`
+        <div class="qv" style="--accent:${esc(d.accent)}">
+            <div class="qv-gallery">
+                <div class="qv-stage">
+                    <img id="qvMain" src="${esc(gallery[0])}" alt="${esc(p.title)}">
+                    ${gallery.length > 1 ? `
+                    <button class="qv-nav prev" type="button" aria-label="Previous image">${ICONS.prev}</button>
+                    <button class="qv-nav next" type="button" aria-label="Next image">${ICONS.next}</button>` : ''}
+                </div>
+                <div class="qv-thumbs">${gallery.map((g, i) => `<button type="button" class="qv-thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt=""></button>`).join('')}</div>
+            </div>
+            <div class="qv-info">
+                <p class="qv-sub">${esc(det.page_subtitle || p.type)}</p>
+                <h2 class="modal-title" id="modalTitle">${esc(det.page_title || p.title)}</h2>
+                <dl class="spec-list">${specs}</dl>
+                ${det.buy_link ? `<a class="btn btn-primary" href="${esc(det.buy_link)}" target="_blank" rel="noopener" data-magnet><span>${esc(det.button_text || site.labels.buy)}</span>${ICONS.external}</a>` : ''}
+            </div>
+        </div>`, 'modal-wide');
+
+    const modal = $('modal');
+    const show = (i) => {
+        current = (i + gallery.length) % gallery.length;
+        modal.querySelector('#qvMain').src = gallery[current];
+        modal.querySelectorAll('.qv-thumb').forEach((t, n) => t.classList.toggle('active', n === current));
+        modal.querySelector('.qv-thumb.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
+    modal.querySelector('.prev')?.addEventListener('click', () => show(current - 1));
+    modal.querySelector('.next')?.addEventListener('click', () => show(current + 1));
+    modal.querySelectorAll('.qv-thumb').forEach(t => t.addEventListener('click', () => show(+t.dataset.i)));
+    modal.onkeydown = (e) => {
+        if (e.key === 'ArrowLeft') show(current - 1);
+        if (e.key === 'ArrowRight') show(current + 1);
+    };
+}
+
+/* --------------------------------------------------------------------------
+   Product page (product.html?id=8) — courses and game assets
+   -------------------------------------------------------------------------- */
+function renderProduct(data, h) {
+    const { site, projects } = data;
+    const p = projects.find(x => x.id === params.get('id'));
+    const root = $('product');
+    if (!p || !p.details) {
+        root.innerHTML = `<p class="empty">${esc(site.labels.empty)}</p>`;
+        return;
+    }
+    const det = p.details;
+    const d = h.divisionOfCategory(p.category) || site.divisions[0];
+    document.title = `${p.title} | ${site.brand.name}`;
+    document.body.style.setProperty('--accent', d.accent);
+    const gallery = det.gallery && det.gallery.length ? det.gallery : [p.image];
+    const list = (arr) => (arr || []).map(x => `<li>${x}</li>`).join('');
+    const buy = det.buy_link ? `<a class="btn btn-primary btn-wide" href="${esc(det.buy_link)}" target="_blank" rel="noopener" data-magnet><span>${esc(det.button_text || site.labels.buy)}</span>${ICONS.external}</a>` : '';
+    const related = h.items(d).filter(x => x.id !== p.id).slice(0, 4);
+
+    root.style.setProperty('--accent', d.accent);
+    root.innerHTML = `
+        <a class="back-link" href="division.html?id=${esc(d.id)}">${ICONS.back}<span>${esc(d.name)}</span></a>
+        <div class="product-top">
+            <div class="product-gallery">
+                <div class="product-stage tilt-soft" data-light>
+                    <img id="stageImg" src="${esc(gallery[0])}" alt="${esc(p.title)}">
+                </div>
+                <div class="product-thumbs">${gallery.map((g, i) => `<button type="button" class="thumb${i === 0 ? ' active' : ''}" data-i="${i}" aria-label="Image ${i + 1}"><img src="${esc(g)}" alt="" loading="lazy"></button>`).join('')}</div>
+            </div>
+            <aside class="product-info">
+                <p class="product-sub">${esc(det.page_subtitle || p.type)}</p>
+                <h1 class="product-title">${esc(det.page_title || p.title)}</h1>
+                ${buy}
+                ${det.features && det.features.length ? `<h2 class="product-h">${esc(site.labels.features)}</h2><ul class="facts">${list(det.features)}</ul>` : ''}
+                ${det.specifications && det.specifications.length ? `<h2 class="product-h">${esc(site.labels.specs)}</h2><ul class="facts">${list(det.specifications)}</ul>` : ''}
+            </aside>
+        </div>
+        <div class="product-bottom">
+            ${det.video_link ? `<div class="product-video"><h2 class="product-h">${esc(site.labels.video)}</h2><div class="video-frame"><iframe src="${esc(det.video_link)}" title="${esc(p.title)}" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div></div>` : ''}
+            ${det.overview && det.overview.length ? `<div class="product-overview"><h2 class="product-h">${esc(site.labels.overview)}</h2><div class="rich">${Components.richText(det.overview)}</div>${buy}</div>` : ''}
+        </div>
+        ${related.length ? `
+        <section class="related">
+            <div class="section-head"><h2 class="section-title"><span class="dot"></span>${esc(d.home_title || d.name)}</h2>
+            <a class="link-more" href="division.html?id=${esc(d.id)}" data-magnet><span>${esc(d.all_label)}</span>${ICONS.arrow}</a></div>
+            <div class="grid">${related.map(x => Components.productCard(x, d.accent)).join('')}</div>
+        </section>` : ''}`;
+
+    const stage = $('stageImg');
+    root.querySelectorAll('.thumb').forEach(t => t.addEventListener('click', () => {
+        stage.src = gallery[+t.dataset.i];
+        root.querySelectorAll('.thumb').forEach(x => x.classList.toggle('active', x === t));
+    }));
+}
+
+/* --------------------------------------------------------------------------
+   Modal, mobile menu
+   -------------------------------------------------------------------------- */
+let lastFocus = null;
+function openModal(html, extraClass = '') {
+    const modal = $('modal');
+    lastFocus = document.activeElement;
+    modal.className = `modal ${extraClass}`;
+    modal.innerHTML = `
+        <div class="modal-backdrop" data-close></div>
+        <div class="modal-panel">
+            <button class="modal-close" type="button" data-close aria-label="Close">${ICONS.close}</button>
+            ${html}
+        </div>`;
+    modal.hidden = false;
+    document.body.classList.add('no-scroll');
+    requestAnimationFrame(() => modal.classList.add('open'));
+    modal.querySelector('.modal-close').focus();
+    modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+    FX.bind(modal);
+}
+function closeModal() {
+    const modal = $('modal');
+    modal.classList.remove('open');
+    document.body.classList.remove('no-scroll');
+    modal.onkeydown = null;
+    setTimeout(() => { modal.hidden = true; modal.innerHTML = ''; }, 250);
+    if (lastFocus) lastFocus.focus();
+}
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('modal').hidden) closeModal();
+});
+
+function initMenu() {
+    const btn = $('menuToggle');
+    const header = $('siteHeader');
+    btn.addEventListener('click', () => {
+        const open = header.classList.toggle('menu-open');
+        btn.setAttribute('aria-expanded', open);
+        btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        document.body.classList.toggle('no-scroll', open);
+    });
+    header.querySelectorAll('.main-nav a').forEach(a => a.addEventListener('click', () => {
+        header.classList.remove('menu-open');
+        btn.setAttribute('aria-expanded', 'false');
+        document.body.classList.remove('no-scroll');
+    }));
+
+    // Header: transparent over the hero, solid after scrolling, hides while scrolling down
+    let lastY = scrollY;
+    const onScroll = () => {
+        const y = scrollY;
+        header.classList.toggle('is-solid', y > 40 || page !== 'home');
+        header.classList.toggle('is-hidden', y > 400 && y > lastY && !header.classList.contains('menu-open'));
+        lastY = y;
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+}
