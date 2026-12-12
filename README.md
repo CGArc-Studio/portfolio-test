@@ -22,9 +22,9 @@ Replace a file with a new one of the same name to update it:
 
 The strip behind the title at the top of each section page. The site darkens and blurs it, so detail does not matter.
 
-- Size: **1920 × 640 px** (3:1), `.webp`, under about 250 KB.
+- Size: **1920 × 384 px** (5:1), `.webp`, under about 200 KB.
 - The left third sits under the title and gets darkest; keep the main subject in the middle and right.
-- Wide screens crop a little from the top and bottom, phones show only the middle, so keep the subject centered vertically.
+- On a full-width desktop screen the banner shows whole; when a title or text is long, or on phones, the edges are cropped, so keep the subject in the middle.
 
 Put the files in `public/image/banners/` with these names (the paths are also in the JSON as `banner`):
 
