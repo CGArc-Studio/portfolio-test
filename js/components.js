@@ -178,8 +178,8 @@ const Components = {
 
     pageHero(d, title, text, backHref, backLabel) {
         return `
-            <div class="page-hero-bg" style="--accent:${esc(d.accent)}">
-                <img src="${esc(d.banner || d.cover)}" data-fallback="${esc(d.cover)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.src=this.dataset.fallback">
+            <div class="page-hero-bg${d.banner ? '' : ' is-fallback'}" style="--accent:${esc(d.accent)}">
+                <img src="${esc(d.banner || d.cover)}" data-fallback="${esc(d.cover)}" alt="" aria-hidden="true" onerror="this.onerror=null;this.parentNode.classList.add('is-fallback');this.src=this.dataset.fallback">
             </div>
             <div class="wrap page-hero-inner" style="--accent:${esc(d.accent)}">
                 ${backHref ? `<a class="back-link" href="${esc(backHref)}">${ICONS.back}<span>${esc(backLabel)}</span></a>` : ''}

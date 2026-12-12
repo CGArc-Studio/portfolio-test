@@ -429,14 +429,29 @@ button.card { width: 100%; text-align: left; }
 .chips li:hover { border-color: var(--game); color: var(--game); }
 
 /* 10. Page hero (division, collection) ------------------------------------- */
-.page-hero { position: relative; padding: calc(var(--header-h) + 72px) 0 56px; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line); }
+.page-hero {
+    position: relative; padding: calc(var(--header-h) + 72px) 0 56px; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line);
+    /* Same 3:1 shape as the banner files (1920 x 640), so a banner shows whole */
+    min-height: min(33.334vw, 640px); display: flex; flex-direction: column; justify-content: center;
+}
 .page-hero-bg { position: absolute; inset: 0; z-index: -1; }
-.page-hero-bg img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.3) brightness(0.4) blur(2px); transform: scale(1.08); }
+/* A designed banner: shown at its own framing, only dimmed and softened. The 4px bleed hides the blur's edge. */
+.page-hero-bg img {
+    position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); max-width: none;
+    object-fit: cover; object-position: 65% 50%; filter: brightness(0.6) blur(1.5px);
+}
+/* No banner yet: the section's own picture fills the strip, darker and more blurred */
+.page-hero-bg.is-fallback img { inset: 0; width: 100%; height: 100%; object-position: 50% 50%; filter: grayscale(0.3) brightness(0.4) blur(2px); transform: scale(1.08); }
 .page-hero-bg::after {
     content: ''; position: absolute; inset: 0;
     background:
         linear-gradient(90deg, var(--bg) 10%, rgba(14, 18, 24, 0.6) 60%, rgba(14, 18, 24, 0.3)),
         linear-gradient(0deg, var(--bg), transparent 60%);
+}
+.page-hero-bg:not(.is-fallback)::after {
+    background:
+        linear-gradient(90deg, var(--bg) 0%, rgba(14, 18, 24, 0.55) 35%, rgba(14, 18, 24, 0) 70%),
+        linear-gradient(0deg, var(--bg), transparent 25%);
 }
 .page-hero-inner { position: relative; }
 .page-title { font-family: var(--font-display); font-weight: 400; font-size: var(--t-3xl); line-height: 1.05; color: var(--text); }
@@ -632,6 +647,7 @@ body:not([style*="--accent"]) .to-top-ring circle { stroke: var(--game); }
 }
 @media (max-width: 900px) {
     :root { --header-h: 64px; }
+    .page-hero { min-height: 0; }
     .menu-toggle { display: block; z-index: 2; }
     .main-nav {
         position: fixed; inset: 0; z-index: 1; padding: calc(var(--header-h) + 32px) var(--gutter) 40px;
@@ -684,6 +700,8 @@ body:not([style*="--accent"]) .to-top-ring circle { stroke: var(--game); }
     .product-stage .qv-nav { opacity: 1; }
 }
 @media (max-width: 560px) {
+    /* Phone lines are too short to justify without wide gaps */
+    .rich p, .rich .note, .member-bio p, .about-lead, .section-text, .page-text, .hero-text, .footer-contact p, .division-desc { text-align: left; }
     .modal { padding: 12px; }
     .modal-panel { max-height: calc(100dvh - 24px); padding: 18px; }
     .qv-nav { width: 38px; height: 38px; }
